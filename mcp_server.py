@@ -3,6 +3,7 @@ Blender MCP Server - Provides 3D model generation capabilities through Blender P
 """
 from mcp.server import Server
 from mcp.server.models import InitializationOptions
+from mcp.server.lowlevel import NotificationOptions
 from mcp.types import Tool, TextContent
 from typing import Any, Dict, List, Optional, Tuple
 import logging
@@ -553,18 +554,22 @@ async def call_tool(name: str, arguments: dict) -> List[TextContent]:
 async def main():
     """Main entry point for the MCP server."""
     from mcp.server.stdio import stdio_server
-    
+
     logger.info("Starting Blender MCP Server...")
     logger.info("Available tools: Basic primitives, scene management, file operations")
-    
+
     async with stdio_server() as (read_stream, write_stream):
         await server.run(
             read_stream,
             write_stream,
             InitializationOptions(
                 server_name="blender-mcp-server",
-                server_version="1.0.0"
-            )
+                server_version="1.0.0",
+                capabilities=server.get_capabilities(
+                    notification_options=NotificationOptions(),
+                    experimental_capabilities={},
+                ),
+            ),
         )
 
 if __name__ == "__main__":
